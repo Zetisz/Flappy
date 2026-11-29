@@ -50,7 +50,7 @@ namespace Flappy
                     isGoing = isGoing && IsColliding(pipe);
                 }
                 
-                rain.RainMovement();
+                // rain.RainMovement();
             }
             else if (falling) // falling animation
             {
