@@ -125,6 +125,7 @@ namespace Flappy
             GridMain.Children.Add(canv);
             Canvas.SetLeft(burd, 0 + 150);
             Canvas.SetTop(burd, 200);
+            movementSys.BurdRotationSetUp(burd);
 
             // init pipe
             

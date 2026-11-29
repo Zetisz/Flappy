@@ -4,6 +4,7 @@ using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Shapes;
 
 namespace Flappy
@@ -18,6 +19,20 @@ namespace Flappy
         private double velocity;
         private double pipeSpeed = 2;
         private DateTime lastFrame = DateTime.Now;
+        private RotateTransform rotation = new RotateTransform(); 
+
+        internal void BurdRotationSetUp(Image burd)
+        {
+            burd.RenderTransformOrigin = new Point(0.5, 0.5);
+            burd.RenderTransform = rotation;
+        }
+        
+        private void UpdateBurdRotation()
+        {
+            var targetAngle = velocity * 0.1;
+            targetAngle = Math.Clamp(targetAngle, -30, 90); // limit
+            rotation.Angle += (targetAngle - rotation.Angle) * 0.1;
+        }
         
         internal bool BurdMovement(Image burd) // Burd movement
         {
@@ -46,6 +61,7 @@ namespace Flappy
             currentPos += velocity * deltaTime;
 
             Canvas.SetTop(burd, currentPos);
+            UpdateBurdRotation();
             
             return currentPos < 800;
         }
