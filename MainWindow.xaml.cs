@@ -20,6 +20,7 @@ namespace Flappy
     {
         private Movement movementSys;
         private SoundFx sfx;
+        private Rain rain;
         private Image burd = null!;
         private Label LblScore = null!;
         private bool isGoing;
@@ -48,6 +49,8 @@ namespace Flappy
                     movementSys.PipeMovement(pipe, pipes);
                     isGoing = isGoing && IsColliding(pipe);
                 }
+                
+                rain.RainMovement();
             }
             else if (falling) // falling animation
             {
@@ -128,6 +131,8 @@ namespace Flappy
             score = 0;
 
             var canv = new Canvas { Background = Brushes.AliceBlue };
+            rain = new Rain(canv);
+            rain.CreateRain();
 
             // init burd
             
