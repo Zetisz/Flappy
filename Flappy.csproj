@@ -15,6 +15,10 @@
     <Resource Include="imgs\pipe-bottom.png" />
     <None Remove="imgs\pipe-top.png" />
     <Resource Include="imgs\pipe-top.png" />
+    <None Remove="fonts\PressStart2P.ttf" />
+    <None Remove="fonts\PixelifySans.ttf" />
+    <Resource Include="fonts\PixelifySans.ttf" />
+    <None Remove="fonts\PixelifySans-Regular.ttf" />
   </ItemGroup>
 
 </Project>

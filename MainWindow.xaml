@@ -6,8 +6,14 @@
         xmlns:local="clr-namespace:Flappy"
         mc:Ignorable="d"
         Title="Flappy" Height="800" Width="600">
+    <Window.Resources>
+        <Style x:Key="Pixel">
+            <Setter Property="TextElement.FontFamily"
+                    Value="pack://application:,,,/Fonts/#Pixelify Sans"/>
+        </Style>
+    </Window.Resources>
     <Grid x:Name="GridMain">
-        <Label Content="Flappy" FontSize="60" HorizontalAlignment="Center" Margin="0, 80, 0, 0" FontFamily="Consolas"/>
-        <Button FontSize="60" HorizontalAlignment="Center" Height="100" Width="200" Click="BtnStart_Click" FontFamily="Consolas">Start</Button>
+        <Label Content="Flappy" FontSize="90" HorizontalAlignment="Center" Margin="0, 80, 0, 0" Style="{StaticResource Pixel}"/>
+        <Button FontSize="60" HorizontalAlignment="Center" Height="100" Width="220" Style="{StaticResource Pixel}" Click="BtnStart_Click" >Start</Button>
     </Grid>
 </Window>

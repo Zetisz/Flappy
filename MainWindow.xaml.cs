@@ -65,7 +65,8 @@ namespace Flappy
                     Content = "Game Over",
                     FontSize = 60,
                     HorizontalAlignment = HorizontalAlignment.Center,
-                    Margin = new Thickness(0, 40, 0, 0)
+                    Margin = new Thickness(0, 40, 0, 0),
+                    Style = (Style)FindResource("Pixel")
                 };
 
                 var lblScore = new Label
@@ -73,16 +74,18 @@ namespace Flappy
                     Content = "Score: " + score,
                     FontSize = 60,
                     HorizontalAlignment = HorizontalAlignment.Center,
-                    Margin = new Thickness(0, 120, 0, 0)
+                    Margin = new Thickness(0, 120, 0, 0),
+                    Style = (Style)FindResource("Pixel")
                 };
 
                 var btnPlayAgain = new Button
                 {
                     Content = "Play Again",
-                    FontSize = 30,
+                    FontSize = 40,
                     HorizontalAlignment = HorizontalAlignment.Center,
                     Height = 100,
-                    Width = 200
+                    Width = 220,
+                    Style = (Style)FindResource("Pixel")
                 };
                 
                 btnPlayAgain.Click += BtnStart_Click;
@@ -96,8 +99,8 @@ namespace Flappy
         
         private bool IsColliding(Pipe pipe)
         {
-            var burdRect = new Rect(Canvas.GetLeft(burd), Canvas.GetTop(burd), burd.Width - 5, burd.Height - 10);
-            var pipeTopRect = new Rect(Canvas.GetLeft(pipe.Top), Canvas.GetTop(pipe.Top), pipe.Top.Width, pipe.Top.Height - 15);
+            var burdRect = new Rect(Canvas.GetLeft(burd), Canvas.GetTop(burd), burd.Width - 5, burd.Height - 20);
+            var pipeTopRect = new Rect(Canvas.GetLeft(pipe.Top), Canvas.GetTop(pipe.Top), pipe.Top.Width, pipe.Top.Height - 10);
             var pipeBottomRect = new Rect(Canvas.GetLeft(pipe.Bottom), Canvas.GetTop(pipe.Bottom), pipe.Bottom.Width, pipe.Bottom.Height);
 
             if (burdRect.IntersectsWith(pipeBottomRect) || burdRect.IntersectsWith(pipeTopRect))
@@ -180,9 +183,10 @@ namespace Flappy
             {
                 Content = "0",
                 FontSize = 60,
-                Foreground = Brushes.Gray,
+                Foreground = Brushes.Black,
                 HorizontalAlignment = HorizontalAlignment.Left,
-                VerticalAlignment = VerticalAlignment.Top
+                VerticalAlignment = VerticalAlignment.Top,
+                Style = (Style)FindResource("Pixel")
             };
 
             Canvas.SetLeft(LblScore, 20);
