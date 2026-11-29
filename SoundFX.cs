@@ -4,7 +4,7 @@ namespace Flappy;
 
 internal class SoundFX
 {
-    private MediaPlayer mediaPlayer = new MediaPlayer();
+    private MediaPlayer mediaPlayer = new();
 
     internal void Play(string file)
     {

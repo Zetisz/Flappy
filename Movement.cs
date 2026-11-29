@@ -23,7 +23,7 @@ namespace Flappy
         private DateTime lastFrame = DateTime.Now;
         private RotateTransform rotation = new(); 
 
-        internal void BurdRotationSetUp(Image burd)
+        internal void BurdRotationInit(Image burd)
         {
             burd.RenderTransformOrigin = new Point(0.5, 0.5);
             burd.RenderTransform = rotation;
@@ -110,6 +110,15 @@ namespace Flappy
             canJump = true;
             velocity = 0;
             pipeSpeed = 2;
+        }
+
+        internal bool FallFromGrace(Image burd)
+        {
+            var currentPos = Canvas.GetTop(burd);
+            var newPos = currentPos + 5;
+            Canvas.SetTop(burd, newPos);
+  
+            return currentPos < 800;
         }
     }
 }

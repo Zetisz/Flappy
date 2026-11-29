@@ -19,10 +19,11 @@ namespace Flappy
     {
         private Movement movementSys;
         private SoundFX sfx;
-        private Image burd;
-        private Label LblScore;
+        private Image burd = null!;
+        private Label LblScore = null!;
         private bool isGoing;
         private bool afterStart;
+        private bool falling;
         private List<Pipe> pipes = [];
         int pipeNumber = 2;
         private int score;
@@ -32,7 +33,7 @@ namespace Flappy
             InitializeComponent();
             movementSys = new Movement();
             sfx = new SoundFX();
-            CompositionTarget.Rendering += OnRender;
+            CompositionTarget.Rendering += OnRender!;
         }
 
         private void OnRender(object sender, EventArgs e)
@@ -46,6 +47,10 @@ namespace Flappy
                     movementSys.PipeMovement(pipe, pipes);
                     isGoing = isGoing && IsColliding(pipe);
                 }
+            }
+            else if (falling)
+            {
+                falling = movementSys.FallFromGrace(burd);
             }
             else if (afterStart) // End Game
             {
@@ -93,7 +98,7 @@ namespace Flappy
 
             if (burdRect.IntersectsWith(pipeBottomRect) || burdRect.IntersectsWith(pipeTopRect))
             {
-                Thread.Sleep(500);
+                Thread.Sleep(300);
                 return false;
             }
             if (!pipe.HasScored && Canvas.GetLeft(pipe.Top) + pipe.Top.Width < Canvas.GetLeft(burd))
@@ -128,7 +133,7 @@ namespace Flappy
             GridMain.Children.Add(canv);
             Canvas.SetLeft(burd, 0 + 150);
             Canvas.SetTop(burd, 200);
-            movementSys.BurdRotationSetUp(burd);
+            movementSys.BurdRotationInit(burd);
 
             // init pipe
             
@@ -179,6 +184,7 @@ namespace Flappy
             canv.Children.Add(LblScore);
             
             afterStart = true;
+            falling = true;
             isGoing = true; // Game has started
         }
 
