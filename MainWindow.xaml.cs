@@ -9,6 +9,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using Path = System.IO.Path;
 
 namespace Flappy
 {
@@ -18,7 +19,7 @@ namespace Flappy
     public partial class MainWindow : Window
     {
         private Movement movementSys;
-        private SoundFX sfx;
+        private SoundFx sfx;
         private Image burd = null!;
         private Label LblScore = null!;
         private bool isGoing;
@@ -32,7 +33,7 @@ namespace Flappy
         {
             InitializeComponent();
             movementSys = new Movement();
-            sfx = new SoundFX();
+            sfx = new SoundFx();
             CompositionTarget.Rendering += OnRender!;
         }
 
@@ -48,13 +49,14 @@ namespace Flappy
                     isGoing = isGoing && IsColliding(pipe);
                 }
             }
-            else if (falling)
+            else if (falling) // falling animation
             {
                 falling = movementSys.FallFromGrace(burd);
             }
-            else if (afterStart) // End Game
+            else if (afterStart) // Game over
             {
                 GridMain.Children.Clear();
+                falling = false;
                 afterStart = false;
                 movementSys.ResetMovement();
 
@@ -87,18 +89,22 @@ namespace Flappy
                 GridMain.Children.Add(lblGameOver);
                 GridMain.Children.Add(lblScore);
                 GridMain.Children.Add(btnPlayAgain);
+                
+                sfx.Play(new Uri(Path.GetFullPath(@".\..\..\..\sounds\swoosh.mp3")).AbsoluteUri);
             }
         }
         
         private bool IsColliding(Pipe pipe)
         {
-            var burdRect = new Rect(Canvas.GetLeft(burd), Canvas.GetTop(burd), burd.Width, burd.Height);
-            var pipeTopRect = new Rect(Canvas.GetLeft(pipe.Top), Canvas.GetTop(pipe.Top), pipe.Top.Width, pipe.Top.Height);
+            var burdRect = new Rect(Canvas.GetLeft(burd), Canvas.GetTop(burd), burd.Width - 5, burd.Height - 10);
+            var pipeTopRect = new Rect(Canvas.GetLeft(pipe.Top), Canvas.GetTop(pipe.Top), pipe.Top.Width, pipe.Top.Height - 15);
             var pipeBottomRect = new Rect(Canvas.GetLeft(pipe.Bottom), Canvas.GetTop(pipe.Bottom), pipe.Bottom.Width, pipe.Bottom.Height);
 
             if (burdRect.IntersectsWith(pipeBottomRect) || burdRect.IntersectsWith(pipeTopRect))
             {
-                Thread.Sleep(300);
+                sfx.Play(new Uri(Path.GetFullPath(@".\..\..\..\sounds\hit.mp3")).AbsoluteUri);
+                Thread.Sleep(400);
+                sfx.Play(new Uri(Path.GetFullPath(@".\..\..\..\sounds\fall.mp3")).AbsoluteUri);
                 return false;
             }
             if (!pipe.HasScored && Canvas.GetLeft(pipe.Top) + pipe.Top.Width < Canvas.GetLeft(burd))
@@ -106,6 +112,7 @@ namespace Flappy
                 score++;
                 LblScore.Content = score.ToString();
                 pipe.HasScored = true;
+                sfx.Play(new Uri(Path.GetFullPath(@".\..\..\..\sounds\point.mp3")).AbsoluteUri);
             }
 
             return true;
@@ -123,8 +130,8 @@ namespace Flappy
             
             burd = new Image
             {
-                Width = 70,
-                Height = 70,
+                Width = 80,
+                Height = 80,
                 Source = new BitmapImage(new Uri("pack://application:,,,/imgs/burd-test.png")),
                 Stretch = Stretch.Fill
             };
@@ -141,7 +148,7 @@ namespace Flappy
             {
                 var part1 = new Image
                 {
-                    Width = 80,
+                    Width = 100,
                     Height = 500,
                     Source = new BitmapImage(new Uri("pack://application:,,,/imgs/pipe-top.png")),
                     Stretch = Stretch.Fill
@@ -149,7 +156,7 @@ namespace Flappy
                 
                 var part2 = new Image
                 {
-                    Width = 80,
+                    Width = 100,
                     Height = 500,
                     Source = new BitmapImage(new Uri("pack://application:,,,/imgs/pipe-bottom.png")),
                     Stretch = Stretch.Fill
@@ -186,6 +193,8 @@ namespace Flappy
             afterStart = true;
             falling = true;
             isGoing = true; // Game has started
+            
+            sfx.Play(new Uri(Path.GetFullPath(@".\..\..\..\sounds\swoosh.mp3")).AbsoluteUri);
         }
 
         

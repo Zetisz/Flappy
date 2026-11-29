@@ -2,13 +2,13 @@
 
 namespace Flappy;
 
-internal class SoundFX
+internal class SoundFx
 {
-    private MediaPlayer mediaPlayer = new();
+    private readonly MediaPlayer _mediaPlayer = new();
 
     internal void Play(string file)
     {
-        mediaPlayer.Open(new Uri(file));
-        mediaPlayer.Play();
+        _mediaPlayer.Open(new Uri(file));
+        _mediaPlayer.Play();
     }
 }

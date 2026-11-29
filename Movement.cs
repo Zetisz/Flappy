@@ -13,10 +13,10 @@ namespace Flappy
     internal class Movement
     {
         Random rand = new();
-        private SoundFX sfx = new();
+        private SoundFx sfx = new();
         bool canJump = true;
-        private int flapStrength = 300;
-        private double gravity = 800;
+        private int flapStrength = 500;
+        private double gravity = 1500;
         double flapCooldown;
         private double velocity;
         private double pipeSpeed = 2;
@@ -45,7 +45,7 @@ namespace Flappy
             
             deltaTime = Math.Min(deltaTime, 0.05);
 
-            if (Keyboard.IsKeyDown(Key.Space) && canJump && currentPos - flapStrength > 0) // flap
+            if (Keyboard.IsKeyDown(Key.Space) && canJump) // flap
             {
                 velocity = -flapStrength;
                 canJump = false;
@@ -53,7 +53,6 @@ namespace Flappy
                 sfx.Play(new Uri(Path.GetFullPath(@".\..\..\..\sounds\flap.mp3")).AbsoluteUri);
             }
             
-            // Allow another flap after releasing Space
             if (!Keyboard.IsKeyDown(Key.Space) || ++flapCooldown > 30)
             {
                 canJump = true;
@@ -62,6 +61,11 @@ namespace Flappy
             // Apply forces
             velocity += gravity * deltaTime;
             currentPos += velocity * deltaTime;
+
+            if (currentPos < 0)
+            {
+                currentPos = 0;
+            }
 
             Canvas.SetTop(burd, currentPos);
             UpdateBurdRotation();
