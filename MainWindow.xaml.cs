@@ -18,6 +18,7 @@ namespace Flappy
     public partial class MainWindow : Window
     {
         private Movement movementSys;
+        private SoundFX sfx;
         private Image burd;
         private Label LblScore;
         private bool isGoing;
@@ -30,6 +31,7 @@ namespace Flappy
         {
             InitializeComponent();
             movementSys = new Movement();
+            sfx = new SoundFX();
             CompositionTarget.Rendering += OnRender;
         }
 
@@ -91,6 +93,7 @@ namespace Flappy
 
             if (burdRect.IntersectsWith(pipeBottomRect) || burdRect.IntersectsWith(pipeTopRect))
             {
+                Thread.Sleep(500);
                 return false;
             }
             if (!pipe.HasScored && Canvas.GetLeft(pipe.Top) + pipe.Top.Width < Canvas.GetLeft(burd))
@@ -115,8 +118,8 @@ namespace Flappy
             
             burd = new Image
             {
-                Width = 50,
-                Height = 50,
+                Width = 70,
+                Height = 70,
                 Source = new BitmapImage(new Uri("pack://application:,,,/imgs/burd-test.png")),
                 Stretch = Stretch.Fill
             };
@@ -133,7 +136,7 @@ namespace Flappy
             {
                 var part1 = new Image
                 {
-                    Width = 70,
+                    Width = 80,
                     Height = 500,
                     Source = new BitmapImage(new Uri("pack://application:,,,/imgs/pipe-top.png")),
                     Stretch = Stretch.Fill
@@ -141,7 +144,7 @@ namespace Flappy
                 
                 var part2 = new Image
                 {
-                    Width = 70,
+                    Width = 80,
                     Height = 500,
                     Source = new BitmapImage(new Uri("pack://application:,,,/imgs/pipe-bottom.png")),
                     Stretch = Stretch.Fill

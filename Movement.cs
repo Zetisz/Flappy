@@ -1,17 +1,19 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Media;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Shapes;
+using Path = System.IO.Path;
 
 namespace Flappy
 {
     internal class Movement
     {
         Random rand = new();
+        private SoundFX sfx = new();
         bool canJump = true;
         private int flapStrength = 300;
         private double gravity = 800;
@@ -19,7 +21,7 @@ namespace Flappy
         private double velocity;
         private double pipeSpeed = 2;
         private DateTime lastFrame = DateTime.Now;
-        private RotateTransform rotation = new RotateTransform(); 
+        private RotateTransform rotation = new(); 
 
         internal void BurdRotationSetUp(Image burd)
         {
@@ -48,6 +50,7 @@ namespace Flappy
                 velocity = -flapStrength;
                 canJump = false;
                 flapCooldown = 0;
+                sfx.Play(new Uri(Path.GetFullPath(@".\..\..\..\sounds\flap.mp3")).AbsoluteUri);
             }
             
             // Allow another flap after releasing Space
@@ -93,7 +96,7 @@ namespace Flappy
                 Canvas.SetLeft(pipe.Bottom, furthestRight + 350);
 
                 // random vertical offset
-                var randomY = rand.Next(-200, 200);
+                var randomY = rand.Next(-180, 180);
 
                 Canvas.SetTop(pipe.Top, -200 + randomY);
                 Canvas.SetTop(pipe.Bottom, 500 + randomY);
