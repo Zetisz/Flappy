@@ -36,7 +36,7 @@ namespace Flappy
         {
             if (isGoing)
             {
-                isRaining = score is > 10 and < 20; // rain
+                isRaining = score is > 10 and < 15; // rain
                 _weather.RainMovement(isRaining);
                 
                 isGoing = _movementSys.BurdMovement(burd, isRaining);
@@ -45,6 +45,16 @@ namespace Flappy
                 {
                     _movementSys.PipeMovement(pipe, pipes);
                     isGoing = isGoing && IsColliding(pipe);
+                }
+
+                if (score == 20)
+                {
+                    _weather.CreateFog();
+                }
+
+                if (score == 24)
+                {
+                    _weather.ClearFog();
                 }
             }
             else if (falling) // falling animation
@@ -129,22 +139,6 @@ namespace Flappy
             _weather = new Weather(canv);
             _weather.CreateRain();
 
-            // init burd
-            
-            burd = new Image
-            {
-                Width = 80,
-                Height = 80,
-                Source = new BitmapImage(new Uri("pack://application:,,,/imgs/burd-test.png")),
-                Stretch = Stretch.Fill
-            };
-
-            canv.Children.Add(burd);
-            GridMain.Children.Add(canv);
-            Canvas.SetLeft(burd, 0 + 150);
-            Canvas.SetTop(burd, 200);
-            _movementSys.BurdRotationInit(burd);
-
             // init pipe
             
             for (var i = 0; i < pipeNumber; i++) // init obstacles
@@ -176,6 +170,22 @@ namespace Flappy
                 Canvas.SetTop(pipe.Bottom, 490);
                 pipes.Add(pipe);
             }
+            
+            // init burd
+            
+            burd = new Image
+            {
+                Width = 80,
+                Height = 80,
+                Source = new BitmapImage(new Uri("pack://application:,,,/imgs/burd-test.png")),
+                Stretch = Stretch.Fill
+            };
+
+            canv.Children.Add(burd);
+            GridMain.Children.Add(canv);
+            Canvas.SetLeft(burd, 0 + 150);
+            Canvas.SetTop(burd, 200);
+            _movementSys.BurdRotationInit(burd);
             
             // init score label
             

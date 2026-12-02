@@ -10,12 +10,15 @@ internal class Weather
     private Canvas canv;
 
     private List<Rectangle> raindrops = [];
+    private List<Rectangle> fog = [];
 
     internal Weather(Canvas canv)
     {
         this.canv = canv;
     }
 
+    
+    // RAIN
     internal void CreateRain()
     {
         for (var i = 0; i < 100; i++)
@@ -62,5 +65,35 @@ internal class Weather
                 }
             }
         }
+    }
+    
+    
+    // FOG
+
+    internal void CreateFog()
+    {
+        var stream = new Rectangle
+        {
+            Width = canv.ActualWidth,
+            Height = canv.ActualHeight,
+            Fill = Brushes.Gray,
+            Opacity = 0.1
+        };
+
+        Canvas.SetLeft(stream, 0);
+        Canvas.SetTop(stream, 0);
+
+        canv.Children.Add(stream);
+        fog.Add(stream);
+    }
+    
+    internal void ClearFog()
+    {
+        foreach (var stream in fog)
+        {
+            canv.Children.Remove(stream);
+        }
+
+        fog.Clear();
     }
 }
