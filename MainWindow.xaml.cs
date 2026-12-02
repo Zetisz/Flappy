@@ -24,6 +24,7 @@ namespace Flappy
         private Image burd = null!;
         private Label LblScore = null!;
         private bool isGoing;
+        private bool isRaining;
         private bool afterStart;
         private bool falling;
         private List<Pipe> pipes = [];
@@ -42,15 +43,16 @@ namespace Flappy
         {
             if (isGoing)
             {
-                isGoing = _movementSys.BurdMovement(burd);
+                isRaining = score is > 10 and < 20; // rain
+                _weather.RainMovement(isRaining);
+                
+                isGoing = _movementSys.BurdMovement(burd, isRaining);
                 
                 foreach (var pipe in pipes)
                 {
                     _movementSys.PipeMovement(pipe, pipes);
                     isGoing = isGoing && IsColliding(pipe);
                 }
-                
-                _weather.RainMovement();
             }
             else if (falling) // falling animation
             {
@@ -102,9 +104,9 @@ namespace Flappy
         
         private bool IsColliding(Pipe pipe)
         {
-            var burdRect = new Rect(Canvas.GetLeft(burd), Canvas.GetTop(burd), burd.Width - 5, burd.Height - 20);
-            var pipeTopRect = new Rect(Canvas.GetLeft(pipe.Top), Canvas.GetTop(pipe.Top), pipe.Top.Width, pipe.Top.Height - 10);
-            var pipeBottomRect = new Rect(Canvas.GetLeft(pipe.Bottom), Canvas.GetTop(pipe.Bottom), pipe.Bottom.Width, pipe.Bottom.Height);
+            var burdRect = new Rect(Canvas.GetLeft(burd), Canvas.GetTop(burd), burd.Width - 10, burd.Height - 20);
+            var pipeTopRect = new Rect(Canvas.GetLeft(pipe.Top), Canvas.GetTop(pipe.Top), pipe.Top.Width - 5, pipe.Top.Height - 15);
+            var pipeBottomRect = new Rect(Canvas.GetLeft(pipe.Bottom), Canvas.GetTop(pipe.Bottom), pipe.Bottom.Width - 5, pipe.Bottom.Height);
 
             if (burdRect.IntersectsWith(pipeBottomRect) || burdRect.IntersectsWith(pipeTopRect))
             {

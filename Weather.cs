@@ -38,7 +38,7 @@ internal class Weather
         }
     }
     
-    internal void RainMovement()
+    internal void RainMovement(bool isRaining)
     {
         foreach (var drop in raindrops)
         {
@@ -50,9 +50,18 @@ internal class Weather
             
             if (y > canv.ActualHeight + rand.Next(0, 100) || x < -drop.Width + rand.Next(0, 100))
             {
-                Canvas.SetLeft(drop, rand.Next(0, Math.Max((int)canv.ActualWidth, 1)) + 200);
+                if (isRaining)
+                {
+                    Canvas.SetLeft(drop, rand.Next(0, Math.Max((int)canv.ActualWidth, 1)) + 200);
 
-                Canvas.SetTop(drop, rand.Next(-100, 0));
+                    Canvas.SetTop(drop, rand.Next(-100, 0));
+                }
+                else
+                {
+                    Canvas.SetLeft(drop, 2000);
+
+                    Canvas.SetTop(drop, -1000);
+                }
             }
         }
     }

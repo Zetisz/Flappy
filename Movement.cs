@@ -19,7 +19,7 @@ namespace Flappy
         private double gravity = 1500;
         double flapCooldown;
         private double velocity;
-        private double pipeSpeed = 2;
+        private double pipeSpeed = 1.5;
         private DateTime lastFrame = DateTime.Now;
         private RotateTransform rotation = new(); 
 
@@ -36,7 +36,7 @@ namespace Flappy
             rotation.Angle += (targetAngle - rotation.Angle) * 0.1;
         }
         
-        internal bool BurdMovement(Image burd) // Burd movement
+        internal bool BurdMovement(Image burd, bool isRaining) // Burd movement
         {
             var currentFrame = DateTime.Now;
             var deltaTime = (currentFrame - lastFrame).TotalSeconds;
@@ -47,7 +47,7 @@ namespace Flappy
 
             if (Keyboard.IsKeyDown(Key.Space) && canJump) // flap
             {
-                velocity = -flapStrength;
+                velocity = isRaining ? -flapStrength + 120 : -flapStrength;
                 canJump = false;
                 flapCooldown = 0;
                 sfx.Play(new Uri(Path.GetFullPath(@".\..\..\..\sounds\flap.mp3")).AbsoluteUri);
@@ -113,7 +113,7 @@ namespace Flappy
         {
             canJump = true;
             velocity = 0;
-            pipeSpeed = 2;
+            pipeSpeed = 1.5;
         }
 
         internal bool FallFromGrace(Image burd)
