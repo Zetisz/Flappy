@@ -1,6 +1,4 @@
 ﻿using System.Windows.Shapes;
-using System.Windows.Threading;
-using System.Collections.Generic;
 using System.Windows.Controls;
 using System.Windows.Media;
 

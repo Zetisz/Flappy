@@ -1,14 +1,7 @@
-﻿using System.Text;
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
-using System.Windows.Threading;
 using Path = System.IO.Path;
 
 namespace Flappy
@@ -20,7 +13,7 @@ namespace Flappy
     {
         private readonly Movement _movementSys;
         private readonly SoundFx _sfx;
-        private Weather _weather;
+        private Weather _weather = null!;
         private Image burd = null!;
         private Label LblScore = null!;
         private bool isGoing;
@@ -28,7 +21,7 @@ namespace Flappy
         private bool afterStart;
         private bool falling;
         private List<Pipe> pipes = [];
-        int pipeNumber = 2;
+        private int pipeNumber = 2;
         private int score;
         
         public MainWindow()

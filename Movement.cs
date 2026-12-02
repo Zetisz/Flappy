@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Media;
-using System.Text;
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -14,10 +10,10 @@ namespace Flappy
     {
         Random rand = new();
         private SoundFx sfx = new();
-        bool canJump = true;
+        private bool canJump = true;
         private int flapStrength = 500;
         private double gravity = 1500;
-        double flapCooldown;
+        private double flapCooldown;
         private double velocity;
         private double pipeSpeed = 1.5;
         private DateTime lastFrame = DateTime.Now;
