@@ -2,7 +2,6 @@
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using Path = System.IO.Path;
 
 namespace Flappy
 {
@@ -19,19 +18,8 @@ namespace Flappy
         private DateTime lastFrame = DateTime.Now;
         private RotateTransform rotation = new(); 
 
-        internal void BurdRotationInit(Image burd)
-        {
-            burd.RenderTransformOrigin = new Point(0.5, 0.5);
-            burd.RenderTransform = rotation;
-        }
         
-        private void UpdateBurdRotation()
-        {
-            var targetAngle = velocity * 0.1;
-            targetAngle = Math.Clamp(targetAngle, -30, 90); // limit
-            rotation.Angle += (targetAngle - rotation.Angle) * 0.1;
-        }
-        
+        // BURD MOVEMENT
         internal bool BurdMovement(Image burd, bool isRaining) // Burd movement
         {
             var currentFrame = DateTime.Now;
@@ -46,7 +34,7 @@ namespace Flappy
                 velocity = isRaining ? -flapStrength + 120 : -flapStrength;
                 canJump = false;
                 flapCooldown = 0;
-                sfx.Play(new Uri(Path.GetFullPath(@".\..\..\..\sounds\flap.mp3")).AbsoluteUri);
+                sfx.Play("flap");
             }
             
             if (!Keyboard.IsKeyDown(Key.Space) || ++flapCooldown > 30)
@@ -68,7 +56,23 @@ namespace Flappy
             
             return currentPos < 800;
         }
+        
+        // ROTATION
+        internal void BurdRotationInit(Image burd)
+        {
+            burd.RenderTransformOrigin = new Point(0.5, 0.5);
+            burd.RenderTransform = rotation;
+        }
+        
+        private void UpdateBurdRotation()
+        {
+            var targetAngle = velocity * 0.1;
+            targetAngle = Math.Clamp(targetAngle, -30, 90); // limit
+            rotation.Angle += (targetAngle - rotation.Angle) * 0.1;
+        }
 
+        
+        // PIPE MOVEMENT
         internal void PipeMovement(Pipe pipe, List<Pipe> pipes)
         {
             Canvas.SetLeft(pipe.Top, Canvas.GetLeft(pipe.Top) - pipeSpeed);
@@ -105,14 +109,14 @@ namespace Flappy
             }
         }
 
-        internal void ResetMovement()
+        internal void ResetMovement() // Reset variables
         {
             canJump = true;
             velocity = 0;
             pipeSpeed = 1.5;
         }
 
-        internal bool FallFromGrace(Image burd)
+        internal bool FallFromGrace(Image burd) // bird falling animation
         {
             var currentPos = Canvas.GetTop(burd);
             var newPos = currentPos + 5;

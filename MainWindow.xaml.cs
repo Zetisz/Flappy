@@ -2,7 +2,6 @@
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using Path = System.IO.Path;
 
 namespace Flappy
 {
@@ -32,6 +31,8 @@ namespace Flappy
             CompositionTarget.Rendering += OnRender!;
         }
 
+        
+        // GAME LOOP
         private void OnRender(object sender, EventArgs e)
         {
             if (isGoing)
@@ -63,49 +64,11 @@ namespace Flappy
             }
             else if (afterStart) // Game over
             {
-                GridMain.Children.Clear();
-                falling = false;
-                afterStart = false;
-                _movementSys.ResetMovement();
-
-                var lblGameOver = new Label
-                {
-                    Content = "Game Over",
-                    FontSize = 60,
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    Margin = new Thickness(0, 40, 0, 0),
-                    Style = (Style)FindResource("Pixel")
-                };
-
-                var lblScore = new Label
-                {
-                    Content = "Score: " + score,
-                    FontSize = 60,
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    Margin = new Thickness(0, 120, 0, 0),
-                    Style = (Style)FindResource("Pixel")
-                };
-
-                var btnPlayAgain = new Button
-                {
-                    Content = "Play Again",
-                    FontSize = 40,
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    Height = 100,
-                    Width = 220,
-                    Style = (Style)FindResource("Pixel")
-                };
-                
-                btnPlayAgain.Click += BtnStart_Click;
-                GridMain.Children.Add(lblGameOver);
-                GridMain.Children.Add(lblScore);
-                GridMain.Children.Add(btnPlayAgain);
-                
-                _sfx.Play(new Uri(Path.GetFullPath(@".\..\..\..\sounds\swoosh.mp3")).AbsoluteUri);
+                PlayAgainMenu();
             }
         }
-        
-        private bool IsColliding(Pipe pipe)
+
+        private bool IsColliding(Pipe pipe) // collision detection
         {
             var burdRect = new Rect(Canvas.GetLeft(burd), Canvas.GetTop(burd), burd.Width - 10, burd.Height - 20);
             var pipeTopRect = new Rect(Canvas.GetLeft(pipe.Top), Canvas.GetTop(pipe.Top), pipe.Top.Width - 5, pipe.Top.Height - 15);
@@ -113,9 +76,9 @@ namespace Flappy
 
             if (burdRect.IntersectsWith(pipeBottomRect) || burdRect.IntersectsWith(pipeTopRect))
             {
-                _sfx.Play(new Uri(Path.GetFullPath(@".\..\..\..\sounds\hit.mp3")).AbsoluteUri);
+                _sfx.Play("hit");
                 Thread.Sleep(400);
-                _sfx.Play(new Uri(Path.GetFullPath(@".\..\..\..\sounds\fall.mp3")).AbsoluteUri);
+                _sfx.Play("fall");
                 return false;
             }
             if (!pipe.HasScored && Canvas.GetLeft(pipe.Top) + pipe.Top.Width < Canvas.GetLeft(burd))
@@ -123,12 +86,14 @@ namespace Flappy
                 score++;
                 LblScore.Content = score.ToString();
                 pipe.HasScored = true;
-                _sfx.Play(new Uri(Path.GetFullPath(@".\..\..\..\sounds\point.mp3")).AbsoluteUri);
+                _sfx.Play("point");
             }
 
             return true;
         }
 
+        
+        // MENU
         private void BtnStart_Click(object sender, RoutedEventArgs e) // Start Game & Setup
         {
             GridMain.Children.Clear();
@@ -208,9 +173,52 @@ namespace Flappy
             falling = true;
             isGoing = true; // Game has started
             
-            _sfx.Play(new Uri(Path.GetFullPath(@".\..\..\..\sounds\swoosh.mp3")).AbsoluteUri);
+            _sfx.Play("swoosh");
         }
 
-        
+        private void PlayAgainMenu()
+        {
+            GridMain.Children.Clear();
+            falling = false;
+            afterStart = false;
+            _weather.ClearFog();
+            _weather.ClearRain();
+            _movementSys.ResetMovement();
+
+            var lblGameOver = new Label
+            {
+                Content = "Game Over",
+                FontSize = 60,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Margin = new Thickness(0, 40, 0, 0),
+                Style = (Style)FindResource("Pixel")
+            };
+
+            var lblScore = new Label
+            {
+                Content = "Score: " + score,
+                FontSize = 60,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Margin = new Thickness(0, 120, 0, 0),
+                Style = (Style)FindResource("Pixel")
+            };
+
+            var btnPlayAgain = new Button
+            {
+                Content = "Play Again",
+                FontSize = 40,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Height = 100,
+                Width = 220,
+                Style = (Style)FindResource("Pixel")
+            };
+                
+            btnPlayAgain.Click += BtnStart_Click;
+            GridMain.Children.Add(lblGameOver);
+            GridMain.Children.Add(lblScore);
+            GridMain.Children.Add(btnPlayAgain);
+                
+            _sfx.Play("swoosh");
+        }
     }
 }

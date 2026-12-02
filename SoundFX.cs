@@ -1,4 +1,5 @@
-﻿using System.Windows.Media;
+﻿using System.IO;
+using System.Windows.Media;
 
 namespace Flappy;
 
@@ -8,7 +9,7 @@ internal class SoundFx
 
     internal void Play(string file)
     {
-        _mediaPlayer.Open(new Uri(file));
+        _mediaPlayer.Open(new Uri(Path.GetFullPath($@".\..\..\..\sounds\{file}.mp3")));
         _mediaPlayer.Play();
     }
 }

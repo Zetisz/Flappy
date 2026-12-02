@@ -66,6 +66,15 @@ internal class Weather
             }
         }
     }
+
+    internal void ClearRain()
+    {
+        foreach (var drop in raindrops)
+        {
+            canv.Children.Remove(drop);
+        }
+        raindrops.Clear();
+    }
     
     
     // FOG
