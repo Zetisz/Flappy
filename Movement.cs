@@ -102,8 +102,8 @@ namespace Flappy
                 // random vertical offset
                 var randomY = rand.Next(-180, 180);
 
-                Canvas.SetTop(pipe.Top, -200 + randomY);
-                Canvas.SetTop(pipe.Bottom, 500 + randomY);
+                Canvas.SetTop(pipe.Top, -190 + randomY);
+                Canvas.SetTop(pipe.Bottom, 490 + randomY);
                 
                 pipe.HasScored = false;
             }

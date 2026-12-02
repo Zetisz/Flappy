@@ -18,9 +18,9 @@ namespace Flappy
     /// </summary>
     public partial class MainWindow : Window
     {
-        private Movement movementSys;
-        private SoundFx sfx;
-        private Rain rain;
+        private readonly Movement _movementSys;
+        private readonly SoundFx _sfx;
+        private Weather _weather;
         private Image burd = null!;
         private Label LblScore = null!;
         private bool isGoing;
@@ -33,8 +33,8 @@ namespace Flappy
         public MainWindow()
         {
             InitializeComponent();
-            movementSys = new Movement();
-            sfx = new SoundFx();
+            _movementSys = new Movement();
+            _sfx = new SoundFx();
             CompositionTarget.Rendering += OnRender!;
         }
 
@@ -42,26 +42,26 @@ namespace Flappy
         {
             if (isGoing)
             {
-                isGoing = movementSys.BurdMovement(burd);
+                isGoing = _movementSys.BurdMovement(burd);
                 
                 foreach (var pipe in pipes)
                 {
-                    movementSys.PipeMovement(pipe, pipes);
+                    _movementSys.PipeMovement(pipe, pipes);
                     isGoing = isGoing && IsColliding(pipe);
                 }
                 
-                // rain.RainMovement();
+                _weather.RainMovement();
             }
             else if (falling) // falling animation
             {
-                falling = movementSys.FallFromGrace(burd);
+                falling = _movementSys.FallFromGrace(burd);
             }
             else if (afterStart) // Game over
             {
                 GridMain.Children.Clear();
                 falling = false;
                 afterStart = false;
-                movementSys.ResetMovement();
+                _movementSys.ResetMovement();
 
                 var lblGameOver = new Label
                 {
@@ -96,7 +96,7 @@ namespace Flappy
                 GridMain.Children.Add(lblScore);
                 GridMain.Children.Add(btnPlayAgain);
                 
-                sfx.Play(new Uri(Path.GetFullPath(@".\..\..\..\sounds\swoosh.mp3")).AbsoluteUri);
+                _sfx.Play(new Uri(Path.GetFullPath(@".\..\..\..\sounds\swoosh.mp3")).AbsoluteUri);
             }
         }
         
@@ -108,9 +108,9 @@ namespace Flappy
 
             if (burdRect.IntersectsWith(pipeBottomRect) || burdRect.IntersectsWith(pipeTopRect))
             {
-                sfx.Play(new Uri(Path.GetFullPath(@".\..\..\..\sounds\hit.mp3")).AbsoluteUri);
+                _sfx.Play(new Uri(Path.GetFullPath(@".\..\..\..\sounds\hit.mp3")).AbsoluteUri);
                 Thread.Sleep(400);
-                sfx.Play(new Uri(Path.GetFullPath(@".\..\..\..\sounds\fall.mp3")).AbsoluteUri);
+                _sfx.Play(new Uri(Path.GetFullPath(@".\..\..\..\sounds\fall.mp3")).AbsoluteUri);
                 return false;
             }
             if (!pipe.HasScored && Canvas.GetLeft(pipe.Top) + pipe.Top.Width < Canvas.GetLeft(burd))
@@ -118,7 +118,7 @@ namespace Flappy
                 score++;
                 LblScore.Content = score.ToString();
                 pipe.HasScored = true;
-                sfx.Play(new Uri(Path.GetFullPath(@".\..\..\..\sounds\point.mp3")).AbsoluteUri);
+                _sfx.Play(new Uri(Path.GetFullPath(@".\..\..\..\sounds\point.mp3")).AbsoluteUri);
             }
 
             return true;
@@ -131,8 +131,8 @@ namespace Flappy
             score = 0;
 
             var canv = new Canvas { Background = Brushes.AliceBlue };
-            rain = new Rain(canv);
-            rain.CreateRain();
+            _weather = new Weather(canv);
+            _weather.CreateRain();
 
             // init burd
             
@@ -148,7 +148,7 @@ namespace Flappy
             GridMain.Children.Add(canv);
             Canvas.SetLeft(burd, 0 + 150);
             Canvas.SetTop(burd, 200);
-            movementSys.BurdRotationInit(burd);
+            _movementSys.BurdRotationInit(burd);
 
             // init pipe
             
@@ -177,8 +177,8 @@ namespace Flappy
                 
                 Canvas.SetLeft(pipe.Top,  Width * (pipeNumber - i));
                 Canvas.SetLeft(pipe.Bottom,  Width *  (pipeNumber - i));
-                Canvas.SetTop(pipe.Top, -200);
-                Canvas.SetTop(pipe.Bottom, 500);
+                Canvas.SetTop(pipe.Top, -190);
+                Canvas.SetTop(pipe.Bottom, 490);
                 pipes.Add(pipe);
             }
             
@@ -203,7 +203,7 @@ namespace Flappy
             falling = true;
             isGoing = true; // Game has started
             
-            sfx.Play(new Uri(Path.GetFullPath(@".\..\..\..\sounds\swoosh.mp3")).AbsoluteUri);
+            _sfx.Play(new Uri(Path.GetFullPath(@".\..\..\..\sounds\swoosh.mp3")).AbsoluteUri);
         }
 
         

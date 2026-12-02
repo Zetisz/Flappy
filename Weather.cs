@@ -6,14 +6,14 @@ using System.Windows.Media;
 
 namespace Flappy;
 
-internal class Rain
+internal class Weather
 {
-    private Random rand = new Random();
+    private Random rand = new();
     private Canvas canv;
 
     private List<Rectangle> raindrops = [];
 
-    internal Rain(Canvas canv)
+    internal Weather(Canvas canv)
     {
         this.canv = canv;
     }
@@ -24,37 +24,33 @@ internal class Rain
         {
             var drop = new Rectangle
             {
-                Width = rand.Next(2, 6),
-                Height = rand.Next(5, 15),
+                Width = rand.Next(4, 10),
+                Height = rand.Next(10, 20),
                 Fill = Brushes.LightBlue,
                 Opacity = rand.NextDouble() * 0.5 + 0.3
             };
 
-            Canvas.SetLeft(drop, rand.Next(0, (int)canv.ActualWidth));
-            Canvas.SetTop(drop, rand.Next(0, (int)canv.ActualHeight));
+            Canvas.SetLeft(drop, 2000);
+            Canvas.SetTop(drop, -1000);
 
             canv.Children.Add(drop);
             raindrops.Add(drop);
         }
     }
     
-    internal async void RainMovement()
+    internal void RainMovement()
     {
         foreach (var drop in raindrops)
         {
             var x = Canvas.GetLeft(drop);
             var y = Canvas.GetTop(drop);
-
-            // Move diagonally down-left
+            
             Canvas.SetLeft(drop, x - 2);
-            Canvas.SetTop(drop, y + 5);
-
-            // Respawn at top-right
-            if (y > canv.ActualHeight || x < -drop.Width)
+            Canvas.SetTop(drop, y + rand.Next(3, 10));
+            
+            if (y > canv.ActualHeight + rand.Next(0, 100) || x < -drop.Width + rand.Next(0, 100))
             {
-                Canvas.SetLeft(drop, rand.Next(
-                    (int)(canv.ActualWidth * 0.5),
-                    Math.Max((int)canv.ActualWidth, 1)));
+                Canvas.SetLeft(drop, rand.Next(0, Math.Max((int)canv.ActualWidth, 1)) + 200);
 
                 Canvas.SetTop(drop, rand.Next(-100, 0));
             }
