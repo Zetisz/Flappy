@@ -1,6 +1,6 @@
 # Flappy
 
-- Alap funkciók (Canvas, madár mindig esik, <SPACE> felmozdítja)
-- UI (Start gomb)
-- Kreatív pálya - végtelen (Űr, város stb.)
-- **Nehezítés**: Eső (nehezebb a madár), köd (közel látjuk csak a dolgokat)
+Functions:
+- Gameplay -- bird movement, pipe movement
+- UI -- Main & Play Again Menu, Score Counter
+- Sound -- SoundFX
