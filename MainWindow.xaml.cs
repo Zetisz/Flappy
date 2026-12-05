@@ -190,7 +190,18 @@ namespace Flappy
                 FontSize = 60,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 Margin = new Thickness(0, 40, 0, 0),
-                Style = (Style)FindResource("Pixel")
+                Style = (Style)FindResource("Pixel"),
+                Foreground = Brushes.SeaGreen
+            };
+            
+            var lblGameOverShadow = new Label
+            {
+                Content = "Game Over",
+                FontSize = 60,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Margin = new Thickness(10, 42, 0, 0),
+                Style = (Style)FindResource("Pixel"),
+                Foreground = Brushes.Yellow
             };
 
             var lblScore = new Label
@@ -209,10 +220,13 @@ namespace Flappy
                 HorizontalAlignment = HorizontalAlignment.Center,
                 Height = 100,
                 Width = 220,
-                Style = (Style)FindResource("Pixel")
+                Style = (Style)FindResource("Pixel"),
+                Background = Brushes.SeaGreen,
+                Foreground = Brushes.WhiteSmoke
             };
                 
             btnPlayAgain.Click += BtnStart_Click;
+            GridMain.Children.Add(lblGameOverShadow);
             GridMain.Children.Add(lblGameOver);
             GridMain.Children.Add(lblScore);
             GridMain.Children.Add(btnPlayAgain);

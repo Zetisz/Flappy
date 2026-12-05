@@ -12,8 +12,9 @@
                     Value="pack://application:,,,/Fonts/#Pixelify Sans"/>
         </Style>
     </Window.Resources>
-    <Grid x:Name="GridMain">
-        <Label Content="Flappy" FontSize="90" HorizontalAlignment="Center" Margin="0, 80, 0, 0" Style="{StaticResource Pixel}"/>
-        <Button FontSize="60" HorizontalAlignment="Center" Height="100" Width="220" Style="{StaticResource Pixel}" Click="BtnStart_Click" >Start</Button>
+    <Grid x:Name="GridMain" Background="AliceBlue">
+        <Label Content="Flappy" FontSize="90" HorizontalAlignment="Center" Margin="10, 82, 0, 0" Style="{StaticResource Pixel}" Foreground="Yellow"/>
+        <Label Content="Flappy" FontSize="90" HorizontalAlignment="Center" Margin="0, 80, 0, 0" Style="{StaticResource Pixel}" Foreground="SeaGreen"/>
+        <Button FontSize="60" HorizontalAlignment="Center" Height="100" Width="220" Style="{StaticResource Pixel}" Click="BtnStart_Click" Background="SeaGreen" Foreground="WhiteSmoke">Start</Button>
     </Grid>
 </Window>
