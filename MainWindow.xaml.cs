@@ -37,7 +37,7 @@ namespace Flappy
         {
             if (isGoing)
             {
-                isRaining = score is > 10 and < 15; // rain
+                isRaining = score is > 10 and < 20; // rain
                 _weather.RainMovement(isRaining);
                 
                 isGoing = _movementSys.BurdMovement(burd, isRaining);
@@ -48,12 +48,12 @@ namespace Flappy
                     isGoing = isGoing && IsColliding(pipe);
                 }
 
-                if (score == 20)
+                if (score == 26)
                 {
                     _weather.CreateFog();
                 }
 
-                if (score == 24)
+                if (score == 29)
                 {
                     _weather.ClearFog();
                 }
@@ -102,7 +102,6 @@ namespace Flappy
 
             var canv = new Canvas { Background = Brushes.AliceBlue };
             _weather = new Weather(canv);
-            _weather.CreateRain();
 
             // init pipe
             

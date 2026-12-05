@@ -19,7 +19,7 @@ internal class Weather
 
     
     // RAIN
-    internal void CreateRain()
+    private void CreateRain()
     {
         for (var i = 0; i < 100; i++)
         {
@@ -41,27 +41,35 @@ internal class Weather
     
     internal void RainMovement(bool isRaining)
     {
-        foreach (var drop in raindrops)
+        if (raindrops.Count <= 0)
+        {   
+            CreateRain();
+        }
+        else
         {
-            var x = Canvas.GetLeft(drop);
-            var y = Canvas.GetTop(drop);
-            
-            Canvas.SetLeft(drop, x - 2);
-            Canvas.SetTop(drop, y + rand.Next(3, 10));
-            
-            if (y > canv.ActualHeight + rand.Next(0, 100) || x < -drop.Width + rand.Next(0, 100))
+            foreach (var drop in raindrops.ToList())
             {
-                if (isRaining)
+                var x = Canvas.GetLeft(drop);
+                var y = Canvas.GetTop(drop);
+            
+                Canvas.SetLeft(drop, x - 2);
+                Canvas.SetTop(drop, y + rand.Next(3, 10));
+            
+                if (y > canv.ActualHeight + rand.Next(0, 100) || x < -drop.Width + rand.Next(0, 100))
                 {
-                    Canvas.SetLeft(drop, rand.Next(0, Math.Max((int)canv.ActualWidth, 1)) + 200);
+                    if (isRaining)
+                    {
+                        Canvas.SetLeft(drop, rand.Next(0, Math.Max((int)canv.ActualWidth, 1)) + 200);
 
-                    Canvas.SetTop(drop, rand.Next(-100, 0));
-                }
-                else
-                {
-                    Canvas.SetLeft(drop, 2000);
-
-                    Canvas.SetTop(drop, -1000);
+                        Canvas.SetTop(drop, rand.Next(-100, 0));
+                    }
+                    else
+                    {
+                        Canvas.SetLeft(drop, 2000);
+                        Canvas.SetTop(drop, -1000);
+                        canv.Children.Remove(drop);
+                        raindrops.Remove(drop);
+                    }
                 }
             }
         }
@@ -69,11 +77,14 @@ internal class Weather
 
     internal void ClearRain()
     {
-        foreach (var drop in raindrops)
+        if (raindrops.Count > 0)
         {
-            canv.Children.Remove(drop);
+            foreach (var drop in raindrops)
+            {
+                canv.Children.Remove(drop);
+            }
+            raindrops.Clear();
         }
-        raindrops.Clear();
     }
     
     
