@@ -19,6 +19,14 @@
     <None Remove="fonts\PixelifySans.ttf" />
     <Resource Include="fonts\PixelifySans.ttf" />
     <None Remove="fonts\PixelifySans-Regular.ttf" />
+    <None Remove="imgs\pipe-bottom-candy.png" />
+    <Resource Include="imgs\pipe-bottom-candy.png" />
+    <None Remove="imgs\pipe-top-candy.png" />
+    <Resource Include="imgs\pipe-top-candy.png" />
+    <None Remove="imgs\burd-rudolph.png" />
+    <Resource Include="imgs\burd-rudolph.png" />
+    <None Remove="imgs\decoration.png" />
+    <Resource Include="imgs\decoration.png" />
   </ItemGroup>
 
 </Project>

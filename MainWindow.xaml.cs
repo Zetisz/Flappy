@@ -100,8 +100,19 @@ namespace Flappy
             pipes.Clear();
             score = 0;
 
-            var canv = new Canvas { Background = Brushes.AliceBlue };
+            var canv = new Canvas { Background = Brushes.MistyRose };
             _weather = new Weather(canv);
+            
+            // background decoration
+            
+            var deco = new Image
+            {
+                Width = 600,
+                Height = 200,
+                Source = new BitmapImage(new Uri("pack://application:,,,/imgs/decoration.png")),
+                Stretch = Stretch.Fill
+            };
+            canv.Children.Add(deco);
 
             // init pipe
             
@@ -111,7 +122,7 @@ namespace Flappy
                 {
                     Width = 100,
                     Height = 500,
-                    Source = new BitmapImage(new Uri("pack://application:,,,/imgs/pipe-top.png")),
+                    Source = new BitmapImage(new Uri("pack://application:,,,/imgs/pipe-top-candy.png")),
                     Stretch = Stretch.Fill
                 };
                 
@@ -119,7 +130,7 @@ namespace Flappy
                 {
                     Width = 100,
                     Height = 500,
-                    Source = new BitmapImage(new Uri("pack://application:,,,/imgs/pipe-bottom.png")),
+                    Source = new BitmapImage(new Uri("pack://application:,,,/imgs/pipe-bottom-candy.png")),
                     Stretch = Stretch.Fill
                 };
 
@@ -141,7 +152,7 @@ namespace Flappy
             {
                 Width = 80,
                 Height = 80,
-                Source = new BitmapImage(new Uri("pack://application:,,,/imgs/burd-test.png")),
+                Source = new BitmapImage(new Uri("pack://application:,,,/imgs/burd-rudolph.png")),
                 Stretch = Stretch.Fill
             };
 
@@ -157,14 +168,14 @@ namespace Flappy
             {
                 Content = "0",
                 FontSize = 60,
-                Foreground = Brushes.Black,
+                Foreground = Brushes.IndianRed,
                 HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Top,
                 Style = (Style)FindResource("Pixel")
             };
 
             Canvas.SetLeft(LblScore, 20);
-            Canvas.SetTop(LblScore, 20);
+            Canvas.SetTop(LblScore, 140);
 
             canv.Children.Add(LblScore);
             
@@ -191,7 +202,7 @@ namespace Flappy
                 HorizontalAlignment = HorizontalAlignment.Center,
                 Margin = new Thickness(0, 40, 0, 0),
                 Style = (Style)FindResource("Pixel"),
-                Foreground = Brushes.SeaGreen
+                Foreground = Brushes.RosyBrown
             };
             
             var lblGameOverShadow = new Label
@@ -201,7 +212,7 @@ namespace Flappy
                 HorizontalAlignment = HorizontalAlignment.Center,
                 Margin = new Thickness(10, 42, 0, 0),
                 Style = (Style)FindResource("Pixel"),
-                Foreground = Brushes.Yellow
+                Foreground = Brushes.IndianRed
             };
 
             var lblScore = new Label
@@ -210,7 +221,8 @@ namespace Flappy
                 FontSize = 60,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 Margin = new Thickness(0, 120, 0, 0),
-                Style = (Style)FindResource("Pixel")
+                Style = (Style)FindResource("Pixel"),
+                Foreground = Brushes.RosyBrown
             };
 
             var btnPlayAgain = new Button
@@ -221,8 +233,8 @@ namespace Flappy
                 Height = 100,
                 Width = 220,
                 Style = (Style)FindResource("Pixel"),
-                Background = Brushes.SeaGreen,
-                Foreground = Brushes.WhiteSmoke
+                Background = Brushes.RosyBrown,
+                Foreground = Brushes.MistyRose
             };
                 
             btnPlayAgain.Click += BtnStart_Click;
