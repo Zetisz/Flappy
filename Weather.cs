@@ -39,7 +39,8 @@ internal class Weather
             case "fog":
                 if (dynaIndex == score)
                 {
-                    CreateFog();
+                    if (fog.Count <= 80)
+                        CreateFog();
                 }
                 else if (dynaIndex == score - 4)
                 {
@@ -82,7 +83,8 @@ internal class Weather
                 Width = rand.Next(40, 60),
                 Height = rand.Next(20, 40),
                 Opacity = rand.NextDouble() * 0.5 + 0.3,
-                Source = new BitmapImage(new Uri("pack://application:,,,/imgs/candy.png"))
+                Source = new BitmapImage(new Uri("pack://application:,,,/imgs/candy.png")),
+                Stretch = Stretch.Fill
             };
 
             Canvas.SetLeft(drop, canv.ActualHeight);
@@ -109,7 +111,7 @@ internal class Weather
                 Canvas.SetLeft(drop, x - 2);
                 Canvas.SetTop(drop, y + rand.Next(2, 6));
             
-                if (y > canv.ActualHeight + rand.Next(0, 100) || x < -drop.Width + rand.Next(0, 100))
+                if (y > canv.ActualHeight + rand.Next(0, 100) || x < -drop.Width * 3 + rand.Next(0, 100))
                 {
                     if (isRaining)
                     {
