@@ -37,8 +37,7 @@ namespace Flappy
         {
             if (isGoing)
             {
-                isRaining = score is > 10 and < 20; // rain
-                _weather.RainMovement(isRaining);
+                isRaining = _weather.Dynamic(score);
                 
                 isGoing = _movementSys.BurdMovement(burd, isRaining);
                 
@@ -46,16 +45,6 @@ namespace Flappy
                 {
                     _movementSys.PipeMovement(pipe, pipes);
                     isGoing = isGoing && IsColliding(pipe);
-                }
-
-                if (score == 26)
-                {
-                    _weather.CreateFog();
-                }
-
-                if (score == 29)
-                {
-                    _weather.ClearFog();
                 }
             }
             else if (falling) // falling animation

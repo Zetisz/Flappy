@@ -8,6 +8,8 @@ internal class Weather
 {
     private Random rand = new();
     private Canvas canv;
+    private int dynaIndex;
+    private string type;
 
     private List<Rectangle> raindrops = [];
     private List<Rectangle> fog = [];
@@ -15,8 +17,59 @@ internal class Weather
     internal Weather(Canvas canv)
     {
         this.canv = canv;
+        type = "none";
     }
 
+    internal bool Dynamic(int score)
+    {
+        switch (type)
+        {
+            case "rain":
+                if (dynaIndex == score - 7)
+                {
+                    type = "none";
+                }
+                else
+                {
+                    RainMovement(true);
+                    return true;
+                }
+                break;
+            case "fog":
+                if (dynaIndex == score)
+                {
+                    CreateFog();
+                }
+                else if (dynaIndex == score - 4)
+                {
+                    ClearFog();
+                    type = "none";
+                }
+                break;
+            default:
+            {
+                if (score % 10 == 0 && score > 0)
+                {
+                    dynaIndex = score;
+                    type = rand.Next(3) switch // random weather
+                    {
+                        0 =>
+                            "rain",
+                        1 =>
+                            "fog",
+                        _ => "none"
+                    };
+                }
+                else
+                {
+                    RainMovement(false);
+                }
+                
+                break;
+            }
+        }
+        return false;
+    }
     
     // RAIN
     private void CreateRain()
@@ -38,8 +91,8 @@ internal class Weather
             raindrops.Add(drop);
         }
     }
-    
-    internal void RainMovement(bool isRaining)
+
+    private void RainMovement(bool isRaining)
     {
         if (raindrops.Count <= 0)
         {   
@@ -90,7 +143,7 @@ internal class Weather
     
     // FOG
 
-    internal void CreateFog()
+    private void CreateFog()
     {
         var stream = new Rectangle
         {
