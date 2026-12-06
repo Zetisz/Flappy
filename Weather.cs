@@ -85,8 +85,8 @@ internal class Weather
                 Source = new BitmapImage(new Uri("pack://application:,,,/imgs/candy.png"))
             };
 
-            Canvas.SetLeft(drop, 2000);
-            Canvas.SetTop(drop, -1000);
+            Canvas.SetLeft(drop, canv.ActualHeight);
+            Canvas.SetTop(drop, canv.ActualWidth);
 
             canv.Children.Add(drop);
             raindrops.Add(drop);
@@ -95,11 +95,11 @@ internal class Weather
 
     private void RainMovement(bool isRaining)
     {
-        if (raindrops.Count <= 0)
+        if (raindrops.Count <= 0 && isRaining)
         {   
             CreateRain();
         }
-        else
+        else if (raindrops.Count >= 0)
         {
             foreach (var drop in raindrops.ToList())
             {
