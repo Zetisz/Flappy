@@ -27,6 +27,8 @@
     <Resource Include="imgs\burd-rudolph.png" />
     <None Remove="imgs\decoration.png" />
     <Resource Include="imgs\decoration.png" />
+    <None Remove="imgs\candy.png" />
+    <Resource Include="imgs\candy.png" />
   </ItemGroup>
 
 </Project>

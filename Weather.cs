@@ -1,6 +1,7 @@
 ﻿using System.Windows.Shapes;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace Flappy;
 
@@ -11,7 +12,7 @@ internal class Weather
     private int dynaIndex;
     private string type;
 
-    private List<Rectangle> raindrops = [];
+    private List<Image> raindrops = [];
     private List<Rectangle> fog = [];
 
     internal Weather(Canvas canv)
@@ -74,14 +75,14 @@ internal class Weather
     // RAIN
     private void CreateRain()
     {
-        for (var i = 0; i < 100; i++)
+        for (var i = 0; i < 30; i++)
         {
-            var drop = new Rectangle
+            var drop = new Image
             {
-                Width = rand.Next(4, 10),
-                Height = rand.Next(10, 20),
-                Fill = Brushes.LightBlue,
-                Opacity = rand.NextDouble() * 0.5 + 0.3
+                Width = rand.Next(40, 60),
+                Height = rand.Next(20, 40),
+                Opacity = rand.NextDouble() * 0.5 + 0.3,
+                Source = new BitmapImage(new Uri("pack://application:,,,/imgs/candy.png"))
             };
 
             Canvas.SetLeft(drop, 2000);
@@ -106,7 +107,7 @@ internal class Weather
                 var y = Canvas.GetTop(drop);
             
                 Canvas.SetLeft(drop, x - 2);
-                Canvas.SetTop(drop, y + rand.Next(3, 10));
+                Canvas.SetTop(drop, y + rand.Next(2, 6));
             
                 if (y > canv.ActualHeight + rand.Next(0, 100) || x < -drop.Width + rand.Next(0, 100))
                 {
