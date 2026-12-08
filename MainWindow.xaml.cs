@@ -1,62 +1,112 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 
 namespace Flappy
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
     public partial class MainWindow : Window
     {
-        private readonly Movement _movementSys;
-        private readonly SoundFx _sfx;
-        private Weather _weather = null!;
+        private readonly Movement movementSys;
+        private readonly SoundFx sfx;
+        private Weather weather = null!;
         private Image burd = null!;
-        private Label LblScore = null!;
+        private Label lblScore = null!;
         private bool isGoing;
         private bool isRaining;
         private bool afterStart;
         private bool falling;
         private List<Pipe> pipes = [];
-        private int pipeNumber = 2;
-        private int score;
-        
+        private const int PipeNumber = 2;
+        private int _score;
+
+        // Fixed timestep accumulator (60 Hz logic step) AI
+        private const double FixedStepSeconds = 1.0 / 60.0;
+        private const double MaxFrameSeconds = 0.05;
+        private TimeSpan? _lastRenderTime;
+        private double _accumulator;
+
         public MainWindow()
         {
             InitializeComponent();
-            _movementSys = new Movement();
-            _sfx = new SoundFx();
+            movementSys = new Movement();
+            sfx = new SoundFx();
             CompositionTarget.Rendering += OnRender!;
         }
 
-        
-        // GAME LOOP
         private void OnRender(object sender, EventArgs e)
+        {
+            if (e is not RenderingEventArgs args) return;
+
+            if (_lastRenderTime is null)
+            {
+                _lastRenderTime = args.RenderingTime;
+                return;
+            }
+
+            double frameTime = (args.RenderingTime - _lastRenderTime.Value).TotalSeconds;
+            _lastRenderTime = args.RenderingTime;
+
+            if (frameTime <= 0) return;
+            if (frameTime > MaxFrameSeconds) frameTime = MaxFrameSeconds;
+
+            _accumulator += frameTime;
+
+            while (_accumulator >= FixedStepSeconds)
+            {
+                FixedUpdate();
+                _accumulator -= FixedStepSeconds;
+            }
+        }
+        
+        private void FixedUpdate()
         {
             if (isGoing)
             {
-                isRaining = _weather.Dynamic(score);
-                
-                isGoing = _movementSys.BurdMovement(burd, isRaining);
-                
+                isRaining = weather.Dynamic(_score, FixedStepSeconds);
+                isGoing = movementSys.BurdMovement(burd, isRaining, FixedStepSeconds);
+
                 foreach (var pipe in pipes)
                 {
-                    _movementSys.PipeMovement(pipe, pipes);
+                    movementSys.PipeMovement(pipe, pipes, FixedStepSeconds);
                     isGoing = isGoing && IsColliding(pipe);
                 }
             }
-            else if (falling) // falling animation
+            else if (falling)
             {
-                falling = _movementSys.FallFromGrace(burd);
+                falling = movementSys.FallFromGrace(burd, FixedStepSeconds);
             }
-            else if (afterStart) // Game over
+            else if (afterStart)
             {
                 PlayAgainMenu();
             }
         }
 
+        private void BtnStart_Click(object sender, RoutedEventArgs e)
+        {
+            GridMain.Children.Clear();
+            pipes.Clear();
+            _score = 0;
+            _accumulator = 0;
+            _lastRenderTime = null;
+
+            var pixelStyle = (Style)FindResource("Pixel");
+            var scene = WorldBuilder.Create(Width, PipeNumber, pixelStyle);
+
+            pipes = scene.Pipes;
+            burd = scene.Burd;
+            lblScore = scene.ScoreLabel;
+            weather = new Weather(scene.Canvas);
+
+            GridMain.Children.Add(scene.Canvas);
+            movementSys.BurdRotationInit(burd);
+
+            afterStart = true;
+            falling = true;
+            isGoing = true;
+
+            sfx.Play("swoosh");
+        }
+        
         private bool IsColliding(Pipe pipe) // collision detection
         {
             var burdRect = new Rect(Canvas.GetLeft(burd), Canvas.GetTop(burd), burd.Width - 10, burd.Height - 20);
@@ -65,124 +115,30 @@ namespace Flappy
 
             if (burdRect.IntersectsWith(pipeBottomRect) || burdRect.IntersectsWith(pipeTopRect))
             {
-                _sfx.Play("hit");
+                sfx.Play("hit");
                 Thread.Sleep(400);
-                _sfx.Play("fall");
+                sfx.Play("fall");
                 return false;
             }
             if (!pipe.HasScored && Canvas.GetLeft(pipe.Top) + pipe.Top.Width < Canvas.GetLeft(burd))
             {
-                score++;
-                LblScore.Content = score.ToString();
+                _score++;
+                lblScore.Content = _score.ToString();
                 pipe.HasScored = true;
-                _sfx.Play("point");
+                sfx.Play("point");
             }
 
             return true;
         }
-
         
-        // MENU
-        private void BtnStart_Click(object sender, RoutedEventArgs e) // Start Game & Setup
-        {
-            GridMain.Children.Clear();
-            pipes.Clear();
-            score = 0;
-
-            var canv = new Canvas { Background = Brushes.MistyRose };
-            _weather = new Weather(canv);
-            
-            // background decoration
-            
-            var deco = new Image
-            {
-                Width = 600,
-                Height = 200,
-                Source = new BitmapImage(new Uri("pack://application:,,,/imgs/decoration.png")),
-                Stretch = Stretch.Fill
-            };
-            canv.Children.Add(deco);
-
-            // init pipe
-            
-            for (var i = 0; i < pipeNumber; i++) // init obstacles
-            {
-                var part1 = new Image
-                {
-                    Width = 100,
-                    Height = 500,
-                    Source = new BitmapImage(new Uri("pack://application:,,,/imgs/pipe-top-candy.png")),
-                    Stretch = Stretch.Fill
-                };
-                
-                var part2 = new Image
-                {
-                    Width = 100,
-                    Height = 500,
-                    Source = new BitmapImage(new Uri("pack://application:,,,/imgs/pipe-bottom-candy.png")),
-                    Stretch = Stretch.Fill
-                };
-
-                var pipe = new Pipe(part1, part2);
-
-                canv.Children.Add(pipe.Top);
-                canv.Children.Add(pipe.Bottom);
-                
-                Canvas.SetLeft(pipe.Top,  Width * (pipeNumber - i));
-                Canvas.SetLeft(pipe.Bottom,  Width *  (pipeNumber - i));
-                Canvas.SetTop(pipe.Top, -190);
-                Canvas.SetTop(pipe.Bottom, 490);
-                pipes.Add(pipe);
-            }
-            
-            // init burd
-            
-            burd = new Image
-            {
-                Width = 80,
-                Height = 80,
-                Source = new BitmapImage(new Uri("pack://application:,,,/imgs/burd-rudolph.png")),
-                Stretch = Stretch.Fill
-            };
-
-            canv.Children.Add(burd);
-            GridMain.Children.Add(canv);
-            Canvas.SetLeft(burd, 0 + 150);
-            Canvas.SetTop(burd, 200);
-            _movementSys.BurdRotationInit(burd);
-            
-            // init score label
-            
-            LblScore = new Label
-            {
-                Content = "0",
-                FontSize = 60,
-                Foreground = Brushes.IndianRed,
-                HorizontalAlignment = HorizontalAlignment.Left,
-                VerticalAlignment = VerticalAlignment.Top,
-                Style = (Style)FindResource("Pixel")
-            };
-
-            Canvas.SetLeft(LblScore, 20);
-            Canvas.SetTop(LblScore, 140);
-
-            canv.Children.Add(LblScore);
-            
-            afterStart = true;
-            falling = true;
-            isGoing = true; // Game has started
-            
-            _sfx.Play("swoosh");
-        }
-
         private void PlayAgainMenu()
         {
             GridMain.Children.Clear();
             falling = false;
             afterStart = false;
-            _weather.ClearFog();
-            _weather.ClearRain();
-            _movementSys.ResetMovement();
+            weather.ClearFog();
+            weather.ClearRain();
+            movementSys.ResetMovement();
 
             var lblGameOver = new Label
             {
@@ -206,7 +162,7 @@ namespace Flappy
 
             var lblScore = new Label
             {
-                Content = "Score: " + score,
+                Content = "Score: " + _score,
                 FontSize = 60,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 Margin = new Thickness(0, 120, 0, 0),
@@ -232,7 +188,7 @@ namespace Flappy
             GridMain.Children.Add(lblScore);
             GridMain.Children.Add(btnPlayAgain);
                 
-            _sfx.Play("swoosh");
+            sfx.Play("swoosh");
         }
     }
 }

@@ -7,122 +7,134 @@ namespace Flappy
 {
     internal class Movement
     {
-        Random rand = new();
-        private SoundFx sfx = new();
+        private readonly Random rand = new();
+        private readonly SoundFx sfx = new();
+        private readonly RotateTransform rotation = new();
+
         private bool canJump = true;
-        private int flapStrength = 500;
-        private double gravity = 1500;
-        private double flapCooldown;
+        private const double FlapStrength = 500;
+        private const double Gravity = 1500;
+        private double flapCooldownTimer;
+        private const double FlapCooldownSeconds = 0.15;
+
         private double velocity;
-        private double pipeSpeed = 1.5;
-        private DateTime lastFrame = DateTime.Now;
-        private RotateTransform rotation = new(); 
+        // ~90 px/sec (matches ~1.5 px per 60 Hz frame)
+        private double pipeSpeedPxPerSec = 200.0;
+        private double fallSpeedPxPerSec = 550.0;
 
-        
-        // BURD MOVEMENT
-        internal bool BurdMovement(Image burd, bool isRaining) // Burd movement
+        internal bool BurdMovement(Image burd, bool isRaining, double dt)
         {
-            var currentFrame = DateTime.Now;
-            var deltaTime = (currentFrame - lastFrame).TotalSeconds;
-            lastFrame = currentFrame;
             var currentPos = Canvas.GetTop(burd);
-            
-            deltaTime = Math.Min(deltaTime, 0.05);
 
-            if (Keyboard.IsKeyDown(Key.Space) && canJump) // flap
+            if (!canJump)
             {
-                velocity = isRaining ? -flapStrength + 120 : -flapStrength;
+                flapCooldownTimer += dt;
+            }
+
+            if (Keyboard.IsKeyDown(Key.Space) && canJump)
+            {
+                velocity = isRaining ? -FlapStrength + 120 : -FlapStrength;
                 canJump = false;
-                flapCooldown = 0;
+                flapCooldownTimer = 0;
                 sfx.Play("flap");
             }
-            
-            if (!Keyboard.IsKeyDown(Key.Space) || ++flapCooldown > 30)
+
+            if (!Keyboard.IsKeyDown(Key.Space) && flapCooldownTimer >= FlapCooldownSeconds)
             {
                 canJump = true;
             }
-            
+
             // Apply forces
-            velocity += gravity * deltaTime;
-            currentPos += velocity * deltaTime;
+            velocity += Gravity * dt;
+            currentPos += velocity * dt;
 
             if (currentPos < 0)
             {
                 currentPos = 0;
+                if (velocity < 0) velocity = 0;
             }
 
             Canvas.SetTop(burd, currentPos);
-            UpdateBurdRotation();
-            
+            UpdateBurdRotation(dt);
+
             return currentPos < 800;
         }
-        
-        // ROTATION
+
         internal void BurdRotationInit(Image burd)
         {
             burd.RenderTransformOrigin = new Point(0.5, 0.5);
             burd.RenderTransform = rotation;
-        }
-        
-        private void UpdateBurdRotation()
-        {
-            var targetAngle = velocity * 0.1;
-            targetAngle = Math.Clamp(targetAngle, -30, 90); // limit
-            rotation.Angle += (targetAngle - rotation.Angle) * 0.1;
+            rotation.Angle = 0;
         }
 
-        
-        // PIPE MOVEMENT
-        internal void PipeMovement(Pipe pipe, List<Pipe> pipes)
+        private void UpdateBurdRotation(double dt)
         {
-            Canvas.SetLeft(pipe.Top, Canvas.GetLeft(pipe.Top) - pipeSpeed);
-            Canvas.SetLeft(pipe.Bottom, Canvas.GetLeft(pipe.Bottom) - pipeSpeed);
+            var targetAngle = Math.Clamp(velocity * 0.1, -30, 90);
+            // Time-independent smoothing (~12/sec feels snappy like ~0.1 per 60 Hz step)
+            var blend = 1.0 - Math.Exp(-12.0 * dt);
+            rotation.Angle += (targetAngle - rotation.Angle) * blend;
+        }
 
-            // If pipe goes out of screen
-            if (Canvas.GetLeft(pipe.Top) < -pipe.Top.Width)
+        internal void PipeMovement(Pipe pipe, List<Pipe> pipes, double dt)
+        {
+            var moveX = pipeSpeedPxPerSec * dt;
+            var currentX = Canvas.GetLeft(pipe.Top) - moveX;
+
+            Canvas.SetLeft(pipe.Top, currentX);
+            Canvas.SetLeft(pipe.Bottom, currentX);
+
+            // If pipe goes off the left edge of the screen
+            if (currentX < -pipe.Top.Width)
             {
-                // Find the pipe furthest to the right
-                var furthestRight = double.MaxValue;
-                
+                // Find the pipe furthest to the RIGHT (largest X)
+                var furthestRight = double.MinValue;
+
                 foreach (var otherPipe in pipes)
                 {
                     if (otherPipe != pipe)
                     {
-                        var otherRight = Canvas.GetLeft(otherPipe.Top);
-
-                        if (otherRight < furthestRight)
-                            furthestRight = otherRight;
+                        double otherX = Canvas.GetLeft(otherPipe.Top);
+                        if (otherX > furthestRight)
+                        {
+                            furthestRight = otherX;
+                        }
                     }
                 }
-                
-                // Pos the pipe behind the other pipe
-                Canvas.SetLeft(pipe.Top, furthestRight + 350);
-                Canvas.SetLeft(pipe.Bottom, furthestRight + 350);
 
-                // random vertical offset
-                var randomY = rand.Next(-180, 180);
+                if (furthestRight == double.MinValue)
+                {
+                    furthestRight = currentX;
+                }
 
+                double newX = furthestRight + 350;
+                Canvas.SetLeft(pipe.Top, newX);
+                Canvas.SetLeft(pipe.Bottom, newX);
+
+                int randomY = rand.Next(-180, 180);
                 Canvas.SetTop(pipe.Top, -190 + randomY);
                 Canvas.SetTop(pipe.Bottom, 490 + randomY);
-                
+
                 pipe.HasScored = false;
             }
         }
 
-        internal void ResetMovement() // Reset variables
+        internal void ResetMovement()
         {
             canJump = true;
+            flapCooldownTimer = 0;
             velocity = 0;
-            pipeSpeed = 1.5;
+            pipeSpeedPxPerSec = 200.0;
+            rotation.Angle = 0;
         }
 
-        internal bool FallFromGrace(Image burd) // bird falling animation
+        internal bool FallFromGrace(Image burd, double dt)
         {
             var currentPos = Canvas.GetTop(burd);
-            var newPos = currentPos + 5;
+
+            var newPos = currentPos + fallSpeedPxPerSec * dt;
             Canvas.SetTop(burd, newPos);
-  
-            return currentPos < 800;
+
+            return newPos < 800;
         }
     }
 }

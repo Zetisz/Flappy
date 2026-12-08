@@ -1,19 +1,23 @@
-﻿using System.Windows.Shapes;
-using System.Windows.Controls;
+﻿using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Shapes;
 
 namespace Flappy;
 
 internal class Weather
 {
-    private Random rand = new();
-    private Canvas canv;
+    private readonly Random rand = new();
+    private readonly Canvas canv;
     private int dynaIndex;
     private string type;
 
-    private List<Image> raindrops = [];
-    private List<Rectangle> fog = [];
+    private readonly List<Image> raindrops = [];
+    private readonly List<Rectangle> fog = [];
+
+    // Speeds in pixels per second
+    private const double RainMinDownSpeedPxPerSec = 220.0;
+    private const double RainMaxDownSpeedPxPerSec = 380.0;
 
     internal Weather(Canvas canv)
     {
@@ -21,7 +25,7 @@ internal class Weather
         type = "none";
     }
 
-    internal bool Dynamic(int score)
+    internal bool Dynamic(int score, double dt)
     {
         switch (type)
         {
@@ -32,10 +36,11 @@ internal class Weather
                 }
                 else
                 {
-                    RainMovement(true);
+                    RainMovement(true, dt);
                     return true;
                 }
                 break;
+
             case "fog":
                 if (dynaIndex == score)
                 {
@@ -48,34 +53,32 @@ internal class Weather
                     type = "none";
                 }
                 break;
+
             default:
-            {
                 if (score % 10 == 0 && score > 0)
                 {
                     dynaIndex = score;
-                    type = rand.Next(3) switch // random weather
+                    type = rand.Next(2) switch
                     {
-                        0 =>
-                            "rain",
-                        1 =>
-                            "fog",
+                        0 => "rain",
+                        1 => "fog",
                         _ => "none"
                     };
                 }
                 else
                 {
-                    RainMovement(false);
+                    RainMovement(false, dt);
                 }
-                
                 break;
-            }
         }
+
         return false;
     }
-    
-    // RAIN
+
     private void CreateRain()
     {
+        int widthBound = Math.Max((int)canv.ActualWidth, 600);
+
         for (var i = 0; i < 30; i++)
         {
             var drop = new Image
@@ -87,42 +90,47 @@ internal class Weather
                 Stretch = Stretch.Fill
             };
 
-            Canvas.SetLeft(drop, canv.ActualHeight);
-            Canvas.SetTop(drop, canv.ActualWidth);
+            Canvas.SetLeft(drop, rand.Next(0, widthBound));
+            Canvas.SetTop(drop, rand.Next(-200, 0));
 
             canv.Children.Add(drop);
             raindrops.Add(drop);
         }
     }
 
-    private void RainMovement(bool isRaining)
+    private void RainMovement(bool isRaining, double dt)
     {
         if (raindrops.Count <= 0 && isRaining)
-        {   
+        {
             CreateRain();
         }
-        else if (raindrops.Count >= 0)
+        else if (raindrops.Count > 0)
         {
+            double heightBound = canv.ActualHeight;
+            int widthBound = (int)canv.ActualWidth;
+
             foreach (var drop in raindrops.ToList())
             {
                 var x = Canvas.GetLeft(drop);
                 var y = Canvas.GetTop(drop);
-            
-                Canvas.SetLeft(drop, x - 2);
-                Canvas.SetTop(drop, y + rand.Next(2, 6));
-            
-                if (y > canv.ActualHeight + rand.Next(0, 100) || x < -drop.Width * 3 + rand.Next(0, 100))
+
+                double downSpeed = rand.NextDouble() * (RainMaxDownSpeedPxPerSec - RainMinDownSpeedPxPerSec) + RainMinDownSpeedPxPerSec;
+
+                x -= 220.0 * dt; // moves LEFT
+                y += downSpeed * dt;
+
+                Canvas.SetLeft(drop, x);
+                Canvas.SetTop(drop, y);
+
+                if (y > heightBound + 40 || x < -drop.Width * 2)
                 {
                     if (isRaining)
                     {
-                        Canvas.SetLeft(drop, rand.Next(0, Math.Max((int)canv.ActualWidth, 1)) + 200);
-
-                        Canvas.SetTop(drop, rand.Next(-100, 0));
+                        Canvas.SetLeft(drop, rand.Next(0, Math.Max(widthBound + 150, 1)));
+                        Canvas.SetTop(drop, rand.Next(-120, -20));
                     }
                     else
                     {
-                        Canvas.SetLeft(drop, 2000);
-                        Canvas.SetTop(drop, -1000);
                         canv.Children.Remove(drop);
                         raindrops.Remove(drop);
                     }
@@ -142,16 +150,13 @@ internal class Weather
             raindrops.Clear();
         }
     }
-    
-    
-    // FOG
 
     private void CreateFog()
     {
         var stream = new Rectangle
         {
-            Width = canv.ActualWidth,
-            Height = canv.ActualHeight,
+            Width = canv.ActualWidth > 0 ? canv.ActualWidth : 800,
+            Height = canv.ActualHeight > 0 ? canv.ActualHeight : 800,
             Fill = Brushes.Gray,
             Opacity = 0.1
         };
@@ -162,7 +167,7 @@ internal class Weather
         canv.Children.Add(stream);
         fog.Add(stream);
     }
-    
+
     internal void ClearFog()
     {
         foreach (var stream in fog)
